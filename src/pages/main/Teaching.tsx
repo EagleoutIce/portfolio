@@ -15,6 +15,7 @@ import { StaticQuickLinks } from '../../components/QuickLinks';
 import { SectionHeading } from '../../components/SectionHeading';
 import { Pagination } from '../../components/Pagination';
 import { Collapsible } from '../../components/Collapsible';
+import { SlideDecks } from '../../components/SlideDecks';
 import './Teaching.css';
 import { getTheses, getThesisTypes, type ThesisType } from './Theses';
 
@@ -52,8 +53,13 @@ interface Ressource {
    cover: string;
 }
 
+/** a deck shows several pages, which cycle in its card */
+interface SlideRessource extends Omit<Ressource, 'cover'> {
+   cover: string[];
+}
+
 const teaching = teachingData as Teaching[];
-const slides = slidesData as Ressource[];
+const slides = slidesData as SlideRessource[];
 const documents = documentsData as Ressource[];
 
 export type TeachingRole = Teaching['role'];
@@ -174,11 +180,7 @@ export function getTeachingDutySplitInfo(): {
 }
 
 export function getSlides() {
-   return slides.map(({ title, href, cover }) =>
-      <div className="slide-container" key={title}><a href={href} target="_blank" rel="noreferrer">
-         <div className="slide-caption" title={title}>{title}</div>
-         <img src={cover} alt="" className="slide-cover" loading="lazy" decoding="async" />
-      </a></div>);
+   return <SlideDecks decks={slides.map(({ title, href, cover }) => ({ title, href, pages: cover }))} />;
 }
 
 export function getDocuments() {
@@ -252,9 +254,6 @@ export function SupervisedTheses() {
    </>;
 }
 
-// TODO: move wrapper into get* fns
-const SLIDES_PREVIEW = 2;
-
 export function MyTeaching() {
    const [roles, setRoles] = useState<ReadonlySet<TeachingRole>>(new Set());
    const toggle = (role: TeachingRole) => setRoles(prev => {
@@ -308,16 +307,7 @@ export function MyTeaching() {
       <SupervisedTheses />
 
       <SectionHeading id="slides" as="h3">Slides</SectionHeading>
-      <div className='slides-list'>
-         {slides.slice(0, SLIDES_PREVIEW)}
-      </div>
-      {slides.length > SLIDES_PREVIEW &&
-         <Collapsible title='More slides' light count={`${slides.length - SLIDES_PREVIEW} more`}>
-            <div className='slides-list'>
-               {slides.slice(SLIDES_PREVIEW)}
-            </div>
-         </Collapsible>
-      }
+      {slides}
       <div className='no-outer main'>
          For more, check out my <a target="_blank" rel="noreferrer" href="https://github.com/EagleoutIce" >GitHub Page</a>.
       </div>

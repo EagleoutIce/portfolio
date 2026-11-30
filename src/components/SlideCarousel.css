@@ -1,0 +1,84 @@
+/* the pages lie in one grid cell, so the carousel keeps the height of a
+   single cover and only the page shown is opaque */
+.slide-carousel-pages {
+   display: grid;
+}
+
+/* both directions fade, the outgoing page out while the next one comes in,
+   so there is never a frame with the page gone */
+.slide-carousel-pages > img {
+   grid-area: 1 / 1;
+   transition: opacity 1.4s cubic-bezier(.45, 0, .55, 1), box-shadow 1s, transform .3s ease;
+}
+
+/* the gallery dims covers until hovered; here the hidden pages must vanish
+   entirely, the one shown keeps the gallery's dim and lift */
+.slide-carousel-pages > img:not(.on) {
+   opacity: 0 !important;
+   pointer-events: none;
+}
+
+/* the hover lifts the whole deck, not just the page that happens to be on */
+.slide-carousel-pages:hover > img.on, .slide-carousel-pages:focus-visible > img.on {
+   box-shadow: 0 6px 24px 0 var(--soft-glow), 0 0 16px color-mix(in srgb, var(--main-color) 15%, transparent);
+   opacity: 1;
+   transform: translateY(-4px);
+}
+
+/* the dots keep their size; one pill, wider than a dot, glides over the dot
+   of the page shown. it only moves (transform), so it never grows, shrinks or
+   recolors on the way, which read as a drift. the gap leaves room for its
+   overhang without covering the neighbors */
+.slide-carousel-dots {
+   --dot: .35rem;
+   --dot-gap: .5rem;
+   --pill: 1rem;
+   /* how far the dots beside the pill step aside to give it room */
+   --aside: .22rem;
+   position: relative;
+   display: flex;
+   width: max-content;
+   gap: var(--dot-gap);
+   margin: .55em auto 0;
+}
+
+.slide-carousel-pill {
+   position: absolute;
+   /* above the dots, which their transform would otherwise paint on top */
+   z-index: 1;
+   top: 0;
+   left: calc((var(--dot) - var(--pill)) / 2);
+   width: var(--pill);
+   height: var(--dot);
+   border-radius: 999px;
+   background: var(--main-color);
+   pointer-events: none;
+   transform: translateX(calc(var(--page) * (var(--dot) + var(--dot-gap))));
+   transition: transform .9s cubic-bezier(.65, 0, .35, 1);
+}
+
+.slide-carousel-dots button {
+   width: var(--dot);
+   height: var(--dot);
+   min-width: 0;
+   min-height: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--soft-text) 40%, transparent);
+   cursor: pointer;
+   /* --side is -1 before the pill, 1 after it, 0 under it */
+   transform: translateX(calc(var(--side, 0) * var(--aside)));
+   transition: transform .9s cubic-bezier(.65, 0, .35, 1);
+}
+
+.slide-carousel-dots button:focus-visible {
+   outline: 2px solid var(--main-color);
+   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .slide-carousel-pages > img, .slide-carousel-pill, .slide-carousel-dots button {
+      transition: none;
+   }
+}

@@ -143,19 +143,15 @@
 }
 
 
-/* the covers share one grid rhythm, wide cells for slides (landscape)
-   and narrower ones for documents (portrait) */
-.slides-list, .documents-list {
+/* the document covers (portrait) share one grid rhythm; the slides scroll
+   in their own row (SlideDecks) */
+.documents-list {
   display: grid;
   gap: 1.25em 1.75em;
   align-items: start;
   width: 100%;
   margin-top: 1em;
   margin-bottom: .5em;
-}
-
-.slides-list {
-  grid-template-columns: repeat(auto-fill, minmax(17em, 1fr));
 }
 
 .documents-list {

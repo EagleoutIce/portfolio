@@ -1,0 +1,151 @@
+/* all decks in one row: it scrolls sideways inside itself (so the page never
+   does) and snaps to the start of a deck */
+.slide-decks {
+   width: 100%;
+   margin-top: 1em;
+   margin-bottom: .5em;
+}
+
+.slide-decks-row {
+   position: relative;
+   display: flex;
+   align-items: center;
+   gap: .4em;
+}
+
+.slide-decks-track {
+   flex: 1;
+   min-width: 0;
+   display: grid;
+   grid-auto-flow: column;
+   /* two decks side by side, one on a phone */
+   grid-auto-columns: calc((100% - 1.25em) / 2);
+   gap: 1.25em;
+   overflow-x: auto;
+   overscroll-behavior-x: contain;
+   scroll-snap-type: x mandatory;
+   scroll-padding-inline: 0;
+   /* room for the covers' glow and hover lift, which the scrolling would clip */
+   padding: 6px 4px 10px;
+   scrollbar-width: none;
+}
+
+.slide-decks-track::-webkit-scrollbar {
+   display: none;
+}
+
+.slide-deck {
+   scroll-snap-align: start;
+}
+
+/* one deck at a time, the next one peeking in to invite the swipe */
+@media (max-width: 560px) {
+   .slide-decks-track {
+      grid-auto-columns: 85%;
+      gap: 1em;
+   }
+}
+
+.slide-decks-arrow {
+   flex: none;
+   width: 1.8em;
+   height: 1.8em;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   font-size: 1.3em;
+   line-height: 1;
+   color: var(--soft-text);
+   background: color-mix(in srgb, var(--text) 7%, transparent);
+   cursor: pointer;
+   transition: color .3s, background .3s, opacity .3s;
+}
+
+.slide-decks-arrow:hover, .slide-decks-arrow:focus-visible {
+   color: var(--main-color);
+   background: color-mix(in srgb, var(--main-color) 15%, transparent);
+}
+
+/* on a phone the row is swiped, the arrows would only take its width */
+@media (max-width: 700px) {
+   .slide-decks-arrow {
+      display: none;
+   }
+}
+
+/* one dot per deck, with one wide pill lying over the dots of the decks in
+   view; it slides and stretches as the row scrolls */
+.slide-decks-dots {
+   --dot: .45rem;
+   --dot-gap: .4rem;
+   /* how far the dots beside the pill step aside to give it room */
+   --aside: .25rem;
+   position: relative;
+   display: flex;
+   width: max-content;
+   gap: var(--dot-gap);
+   margin: .8em auto 0;
+}
+
+.slide-decks-pill {
+   position: absolute;
+   /* above the dots, which their transform would otherwise paint on top */
+   z-index: 1;
+   top: 0;
+   left: 0;
+   transform: translateX(calc(var(--first) * (var(--dot) + var(--dot-gap))));
+   width: calc(var(--count) * var(--dot) + (var(--count) - 1) * var(--dot-gap));
+   height: var(--dot);
+   border-radius: 999px;
+   background: var(--main-color);
+   pointer-events: none;
+   /* the same duration and curve as the row's glide (SlideDecks.tsx) */
+   transition: transform .75s cubic-bezier(.65, 0, .35, 1), width .75s cubic-bezier(.65, 0, .35, 1);
+}
+
+.slide-decks-dots button {
+   width: var(--dot);
+   height: var(--dot);
+   min-width: 0;
+   min-height: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--soft-text) 40%, transparent);
+   cursor: pointer;
+   /* --side is -1 before the pill, 1 after it, 0 under it */
+   transform: translateX(calc(var(--side, 0) * var(--aside)));
+   transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+}
+
+.slide-decks-dots button:focus-visible {
+   outline: 2px solid var(--main-color);
+   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .slide-decks-track {
+      scroll-behavior: auto;
+   }
+   .slide-decks-pill, .slide-decks-dots button {
+      transition: none;
+   }
+}
+
+/* the narrower cards give the titles two lines before they are cut, and the
+   same height in each card so the covers stay in line */
+.slide-deck .slide-caption {
+   white-space: normal;
+   display: -webkit-box;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 2;
+   line-clamp: 2;
+   min-height: 2.6em;
+   line-height: 1.3;
+}
+
+/* the serif page sets captions larger (typography.css) on a larger base; in
+   the deck cards the titles stay caption-sized, about as large as in sans */
+body[data-font="serif"] .slide-deck .slide-caption {
+   font-size: .72em;
+}
