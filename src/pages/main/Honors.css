@@ -56,3 +56,25 @@
   list-style-type: disc;
   margin-bottom: 5px;
 }
+
+/* hover details for honors: what it is, then (softer) my part in it */
+.honor-tooltip {
+  max-width: min(26em, calc(100vw - 32px));
+  padding: .55em .8em !important;
+  border-radius: 6px !important;
+  border-left: 3px solid var(--main-color);
+  font-size: .9em;
+  line-height: 1.4;
+  z-index: 10;
+}
+
+.honor-tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: .35em;
+}
+
+.honor-tooltip-role {
+  opacity: .8;
+  font-style: italic;
+}

@@ -89,4 +89,9 @@ credit line.
 
 **`honors.json`** — `type` is `honor`, `award`, `grant`, `fellowship`, or
 `scholarship`; `amount` is in Euro and drives the featured-grant ordering;
-`featured: true` pins a grant to the featured ones regardless of amount.
+`featured: true` pins a grant to the featured ones regardless of amount;
+`amountMin` marks `amount` as an upper bound ("up to €…") with `amountMin` the
+secured part, e.g. while some of a grant is still blocked; the grant total then
+becomes a range. `ledByOthers: true` marks a grant where someone else is the
+principal investigator; the grant summary lists my own (PI) funding separately. `note` is the first line of the hover tooltip
+(what the honor is), `role` an optional second line on my own part in it.

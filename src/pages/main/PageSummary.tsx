@@ -79,7 +79,7 @@ export function PageSummary() {
   ], []);
 
   const serviceRoles                               = getServiceRoleInfo();
-  const { count: grantCount, grants: grantList }   = getGrantCount();
+  const { count: grantCount, grants: grantList, ownTotal: grantOwn, totalMin: grantMin, totalMax: grantMax } = getGrantCount();
   const { ba, ma }                                 = getThesisCounts();
   const teachingDuties                             = getTeachingDutySplitInfo();
 
@@ -120,9 +120,14 @@ export function PageSummary() {
         tooltipContent={<div style={ttInner}>
           {grantList.slice(0, 3).map(({ title, amount }, i) => {
             const short = title.length > 45 ? `${title.slice(0, 42)}…` : title;
-            return <div key={i}>{short}{amount !== undefined && ` (${formatEuro(amount)})`}</div>;
+            return <div key={i}>{short}{amount !== undefined && ` (${amount})`}</div>;
           })}
           {grantList.length > 3 && <div>…</div>}
+          {grantMax > 0 && <div style={{ marginTop: '.4em' }}>
+            As PI: <strong>{formatEuro(grantOwn)}</strong> (overall: {grantMin === grantMax
+              ? <strong>{formatEuro(grantMax)}</strong>
+              : <><strong>{formatEuro(grantMin)}</strong> – {formatEuro(grantMax)}</>})
+          </div>}
         </div>} />
     </>}
   </div>;

@@ -41,7 +41,7 @@ function isAccent(value: string | null): value is AccentKey {
    return accents.some(a => a.key === value);
 }
 
-/* typefaces, see typography.css. sans is the default; readable (Atkinson
+/* typefaces, see typography.css. first visits roll sans or serif 50:50; readable (Atkinson
    Hyperlegible) is only ever picked on purpose, never rolled */
 const fonts = [
    { key: 'sans', label: 'Sans serif', family: "'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif" },
@@ -52,7 +52,7 @@ const fonts = [
 type FontKey = typeof fonts[number]['key'];
 
 function randomFont(): FontKey {
-   return Math.random() < 0.3 ? 'serif' : 'sans';
+   return Math.random() < 0.5 ? 'serif' : 'sans';
 }
 
 function applyFont(font: FontKey) {
