@@ -94,7 +94,7 @@ function MainPage() {
                 return false;
             },
             ['main paper']: (entry: Record<string, unknown>) => {
-              const smallVenues = ['SEAA', 'SE', 'deRSE', 'RSE', 'RCore', 'ICCQ', 'IRSER', 'CSV', 'SPLASH-E', 'GenBench', 'HLF', 'JOT', 'JSS']
+              const smallVenues = ['SEAA', 'SE', 'deRSE', 'RSE', 'RCore', 'ICCQ', 'IRSER', 'CSV', 'SPLASH-E', 'GenBench', 'HLF', 'JOT', 'JSS', 'NSAD', 'STTT']
               return ('event-title' in entry && typeof entry['event-title'] === 'string' &&
                 !smallVenues.some(venue => (entry['event-title'] as string).startsWith(venue))
               ) && !((entry['genre'] as string)?.includes('Doctoral Symposium'));
