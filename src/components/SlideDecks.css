@@ -16,6 +16,8 @@
 .slide-decks-track {
    flex: 1;
    min-width: 0;
+   margin: 0;
+   list-style: none;
    display: grid;
    grid-auto-flow: column;
    /* two decks side by side, one on a phone */
@@ -73,6 +75,33 @@
    }
 }
 
+/* the dots and, next to them, the switch for the automatic turning */
+.slide-decks-controls {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   gap: .9rem;
+   margin-top: .8em;
+}
+
+.slide-decks-pause {
+   display: grid;
+   place-items: center;
+   width: 24px;
+   height: 24px;
+   padding: 0;
+   border-radius: 999px;
+   background: none;
+   color: var(--soft-text);
+   font-size: .7rem;
+   cursor: pointer;
+   transition: color .3s;
+}
+
+.slide-decks-pause:hover, .slide-decks-pause:focus-visible {
+   color: var(--accent-text);
+}
+
 /* one dot per deck, with one wide pill lying over the dots of the decks in
    view; it slides and stretches as the row scrolls */
 .slide-decks-dots {
@@ -84,7 +113,7 @@
    display: flex;
    width: max-content;
    gap: var(--dot-gap);
-   margin: .8em auto 0;
+   margin: 0;
 }
 
 .slide-decks-pill {

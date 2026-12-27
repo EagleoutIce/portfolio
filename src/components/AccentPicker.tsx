@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import "./AccentPicker.css";
 
 /* the brand orange stays the default; the rest mirror the muted presets
@@ -75,6 +75,12 @@ function isTouch() {
    return typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 }
 
+/* clicks from the keyboard or a screen reader have no click count; they keep
+   the focus where it is and need no tap to reveal the row first */
+function byKeyboard(e: MouseEvent) {
+   return e.detail === 0;
+}
+
 export function AccentPicker() {
    const [accent, setAccent] = useState<AccentKey>(() => {
       const stored = sessionStorage.getItem('accent');
@@ -108,22 +114,22 @@ export function AccentPicker() {
 
    return <div ref={ref} className={`accent-picker${open ? ' open' : ''}`} role="group" aria-label="Accent color and font">
       {fonts.map(f =>
-         <button key={f.key}
+         <button type="button" key={f.key}
             className={`font-swatch font-${f.key}${font === f.key ? ' active' : ''}`}
             style={{ fontFamily: f.family }}
             aria-label={`${f.label} font`}
             aria-pressed={font === f.key}
             title={f.label}
             onClick={e => {
-               if(isTouch() && !open) { setOpen(true); return; }
+               if(isTouch() && !open && !byKeyboard(e)) { setOpen(true); return; }
                setFont(f.key);
                setOpen(false);
-               e.currentTarget.blur();
+               if(!byKeyboard(e)) e.currentTarget.blur();
             }}>Aa</button>
       )}
       <span className="picker-divider" aria-hidden="true" />
       {accents.map(a =>
-         <button key={a.key}
+         <button type="button" key={a.key}
             className={`accent-swatch${accent === a.key ? ' active' : ''}`}
             style={{ ['--swatch']: a.color } as CSSProperties}
             aria-label={`${a.key} accent`}
@@ -131,10 +137,10 @@ export function AccentPicker() {
             title={a.key}
             onClick={e => {
                /* collapsed touch row: first tap only reveals the swatches */
-               if(isTouch() && !open) { setOpen(true); return; }
+               if(isTouch() && !open && !byKeyboard(e)) { setOpen(true); return; }
                setAccent(a.key);
                setOpen(false);
-               e.currentTarget.blur();
+               if(!byKeyboard(e)) e.currentTarget.blur();
             }} />
       )}
    </div>;

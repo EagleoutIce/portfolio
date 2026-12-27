@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import ShortLong from "../../components/Acronym";
 import { escapeId } from "../../util/id";
 import { monthToString } from "./Honors";
 import { renderInline, renderText } from "../../util/text";
@@ -175,13 +176,13 @@ export function getThesesList(): { categories: Record<string, CatDef>; order: st
             title: t.title,
             people: <>
                {t.author !== 'anonymous' ? <>{t.author} &middot; {date}</> : date}
-               {t.link && <a className="pub-link" href={t.link} target="_blank" rel="noreferrer">PDF</a>}
+               {t.link && <a className="pub-link" href={t.link} target="_blank" rel="noreferrer" aria-label={`PDF of ${t.title}`}>PDF</a>}
             </>,
             venue: thesisNotes(t),
-            extra: <ThesisDetails className="pub-collapse" summary={<>Abstract &amp; details</>}>
+            extra: <ThesisDetails className="pub-collapse" summary={<>Abstract &amp; details<span className="sr-only"> of {t.title}</span></>}>
                <div className="pub-collapse-body">
                   {committee(t)}
-                  <p /><b>Abstract</b>
+                  <p className="abstract-head"><b>Abstract</b></p>
                   <div><Abstract title={t.title} note={t.note} /></div>
                </div>
             </ThesisDetails>,
@@ -201,14 +202,13 @@ export function getTheses(): { id: string; type: ThesisType; li: JSX.Element }[]
          const notes = thesisNotes(thesis);
          const id = escapeId(title);
          const li = <li key={id}>
-            <span className='small-caps thesis-type-tag'>{ThesisAbbrMap[type]}</span><strong id={'link-' + id}>{title}</strong> <span className='theses-author-meta'>({author !== 'anonymous' ? author + ', ' : ''}{monthToString[month - 1]}&nbsp;{year})</span>{link && <>&emsp;<a href={link} className="bib-link" target="_blank" rel="noreferrer">[PDF]</a></>}<br />
+            <ShortLong short={<span className='small-caps thesis-type-tag'>{ThesisAbbrMap[type]}</span>} long={TypeToStringMap[type]} /><strong id={'link-' + id}>{title}</strong> <span className='theses-author-meta'>({author !== 'anonymous' ? author + ', ' : ''}{monthToString[month - 1]}&nbsp;{year})</span>{link && <>&emsp;<a href={link} className="bib-link" target="_blank" rel="noreferrer" aria-label={`[PDF] of ${title}`}>[PDF]</a></>}<br />
             {notes ? <><span> {notes} </span></> : null}
             <ThesisDetails style={{ margin: '0em 0 .5em 0' }}
-               summaryStyle={{ cursor: 'pointer', userSelect: 'none' }} summary={<i>Details</i>}>
+               summaryStyle={{ cursor: 'pointer', userSelect: 'none' }} summary={<i>Details<span className="sr-only"> on {title}</span></i>}>
                <span>{committee(thesis)}</span><br/>
                <span>{link && <>Link: <a href={link} className="bib-link" target="_blank" rel="noreferrer">{link}</a></>}</span>
-               <p />
-               <b>Abstract</b>
+               <p className="abstract-head"><b>Abstract</b></p>
                <div><Abstract title={thesis.title} note={thesis.note} /></div>
             </ThesisDetails>
          </li>;

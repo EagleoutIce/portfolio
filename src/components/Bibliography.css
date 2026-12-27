@@ -1,4 +1,7 @@
 .bibliography {
+   margin: 0;
+   padding: 0;
+   list-style: none;
    font-size: .85em;
    hyphens: auto;
    /* tighter leading than the 1.5 body default — a reference list reads better

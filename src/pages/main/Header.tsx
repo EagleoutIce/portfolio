@@ -46,7 +46,7 @@ export function MyHeader() {
          mediaLinks={mediaLinks}
          idPrefix="sticky-"
       />
-      <QuickLinks sections={sections} />
+      <QuickLinks sections={sections} label="Sections (sticky header)" />
    </>}>
       <TitleName
          heading
@@ -56,6 +56,6 @@ export function MyHeader() {
          imageSrcDark={meDark}
          mediaLinks={mediaLinks}
       />
-      <QuickLinks sections={sections} />
+      <QuickLinks sections={sections} label="Sections" />
    </Header></>;
 }

@@ -34,10 +34,26 @@ body.compact-header .wrapper {
    opacity: .35;
 }
 
+/* invisible, but as large as the pill so that touch screen readers find it;
+   the label below it takes the clicks */
 #hide-checkbox {
+   position: absolute;
+   inset: 0;
+   width: 200px;
+   height: 100px;
+   margin: 0;
    opacity: 0;
-   height: 0;
-   width: 0;
+   pointer-events: none;
+}
+
+/* the pill is drawn at a fifth of its size, and so is the outline */
+#hide-checkbox:focus-visible + .toggle {
+   outline: 12px solid var(--accent-text);
+   outline-offset: 10px;
+}
+
+.wrapper:has(:focus-visible) {
+   opacity: 1 !important;
 }
 
 .toggle {

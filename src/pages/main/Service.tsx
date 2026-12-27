@@ -2,8 +2,12 @@ import { useRef, useState, type CSSProperties } from 'react';
 import type { CatDef, CatItem } from '../../components/CategorizedList';
 import serviceData from '../../data/service.json';
 import { Collapsible } from '../../components/Collapsible';
+import { escapeId } from '../../util/id';
 import './Service.css';
-import '../../components/BibliographySummary.css';
+import ShortLong from '../../components/Acronym';
+import { FilterButton } from '../../components/FilterButton';
+import { LiveStatus } from '../../components/LiveStatus';
+import { YearSummary } from '../../components/YearSummary';
 
 const TypeMap = {
    'reviewing': 'Reviewer',
@@ -60,7 +64,7 @@ const SERVICE_CATEGORIES: Record<ServiceCategory, CatDef> = {
 
 export function getServiceList(): { categories: Record<string, CatDef>; order: string[]; items: CatItem[] } {
    const items: CatItem[] = entries.map((e, i) => ({
-      key: `svc-${e.shortTitle}-${e.role ?? e.type}-${i}`,
+      key: escapeId(`svc-${e.shortTitle}-${e.role ?? e.type}-${i}`),
       category: typeToCategory[e.type],
       year: e.year,
       title: e.conference,
@@ -73,43 +77,29 @@ export function getServiceList(): { categories: Record<string, CatDef>; order: s
 }
 
 export function ServiceSummary() {
-   const [showOlder, setShowOlder] = useState(false);
    const byYear = new Map<number, Map<ServiceCategory, number>>();
-   for(const entry of entries) {
-      if(!byYear.has(entry.year)) byYear.set(entry.year, new Map());
-      const catMap = byYear.get(entry.year)!;
-      const cat = typeToCategory[entry.type];
-      catMap.set(cat, (catMap.get(cat) ?? 0) + 1);
+   for(const { year, type } of entries) {
+      if(!byYear.has(year)) byYear.set(year, new Map());
+      const counts = byYear.get(year)!;
+      const cat = typeToCategory[type];
+      counts.set(cat, (counts.get(cat) ?? 0) + 1);
    }
 
-   const renderYear = (year: number): JSX.Element[] => {
-      const nodes: JSX.Element[] = [<div key={`year-${year}`} className="conf-year-banner">• {year}</div>];
-      for(const cat of Object.keys(CategoryMap) as ServiceCategory[]) {
-         const count = byYear.get(year)!.get(cat);
-         if(!count) continue;
-         nodes.push(
-            <span key={`service-${year}-${cat}`} className="conf-entry">
-               <span className='conf-count'>{count}×</span>
-               {CategoryMap[cat].abbr}
-            </span>
-         );
-      }
-      return nodes;
-   };
-
-   const years = Array.from(byYear.keys()).sort((a, b) => b - a);
-   const recent = years.slice(0, 2);
-   const older = years.slice(2);
-
-   return <div className='bib-summary-children'>
-      {recent.flatMap(renderYear)}
-      {showOlder && older.flatMap(renderYear).map(n => <span key={`older-${n.key}`} className='bib-summary-older'>{n}</span>)}
-      {older.length > 0 &&
-         <button type='button' className='bib-summary-toggle' aria-expanded={showOlder} onClick={() => setShowOlder(v => !v)}>
-            {showOlder ? 'show fewer' : `${older.length} earlier ${older.length === 1 ? 'year' : 'years'}`}
-            <span className='bib-summary-toggle-chevron' />
-         </button>}
-   </div>;
+   return <YearSummary years={Array.from(byYear.entries())
+      .sort(([a], [b]) => b - a)
+      .map(([year, counts]) => ({
+         year,
+         chips: (Object.keys(CategoryMap) as ServiceCategory[])
+            .filter(cat => counts.has(cat))
+            .map(cat => {
+               const { abbr, full } = CategoryMap[cat];
+               return {
+                  key: cat,
+                  count: counts.get(cat)!,
+                  label: abbr === full ? full : <ShortLong short={abbr} long={full} />
+               };
+            })
+      }))} />;
 }
 
 export type ServiceType = keyof typeof TypeMap;
@@ -184,7 +174,7 @@ function ServiceGrid({ entries, age }: { entries: Entry[]; age: number }) {
       }
    };
 
-   return <ul className='service-grid' ref={ref}
+   return <ul className='service-grid' role='list' ref={ref}
       onMouseMove={e => highlightRow((e.target as HTMLElement).closest('li'))}
       onMouseLeave={() => highlightRow(null)}>
       {entries.map(e => serviceCard(e, age))}
@@ -192,9 +182,9 @@ function ServiceGrid({ entries, age }: { entries: Entry[]; age: number }) {
 }
 
 /** a whole year, its label on the left rail and its cards to the right */
-function serviceYearGroup(year: number, es: Entry[], age: number) {
+function serviceYearGroup(year: number, es: Entry[], age: number, Heading: 'h3' | 'h4') {
    return <section className='service-year-group' key={`yg-${year}`}>
-      <div className='service-year-head'>{year}</div>
+      <Heading className='service-year-head'>{year}</Heading>
       <ServiceGrid entries={es} age={age} />
    </section>;
 }
@@ -225,13 +215,14 @@ export function getService(cats?: ReadonlySet<ServiceCategory>) {
    for(const [year, es] of byYear) {
       const age = nowFraction - year;
       if(age > 2) {
-         older.push(serviceYearGroup(year, es, age));
+         /* one level deeper, below the heading of the collapsed section */
+         older.push(serviceYearGroup(year, es, age, 'h4'));
          olderCount += es.length;
       } else {
-         current.push(serviceYearGroup(year, es, age));
+         current.push(serviceYearGroup(year, es, age, 'h3'));
       }
    }
-   return { current, older, olderCount };
+   return { current, older, olderCount, count: sorted.length };
 }
 
 export function MyService() {
@@ -245,24 +236,25 @@ export function MyService() {
     }
     return next;
   });
-  const { current, older, olderCount } = getService(types);
+  const { current, older, olderCount, count } = getService(types);
   return <>
-   I serve(d) as chair, reviewer, or artifact evaluator for the following conferences:
+   <p className='plain'>I serve(d) as chair, reviewer, or artifact evaluator for the following conferences:</p>
    <ServiceSummary />
-   <div className='filter-row'>
+   <div className='filter-row' role='group' aria-label='Filter service by role'>
       {getServiceTypes().map(({ key, full, count }) =>
-        <button key={key} className={types.has(key) ? 'filter-active' : 'filter-inactive'}
-          title="shows entries matching any selected role" onClick={() => toggle(key)}>
-          <span className='filter-count'>{count}&times;</span>{full}
-        </button>
+        <FilterButton key={key} active={types.has(key)} count={count}
+          title="shows entries matching any selected role" onToggle={() => toggle(key)}>
+          {full}
+        </FilterButton>
       )}
       <span className='filter-mode'>(matches any)</span>
    </div>
+   <LiveStatus>{`${count} service ${count === 1 ? 'entry' : 'entries'} shown`}</LiveStatus>
    <div className='service-timeline'>
       {current}
    </div>
    {older.length > 0 &&
-      <Collapsible title='Earlier service' light
+      <Collapsible title='Earlier service' heading='h3' light
          count={`${olderCount} ${olderCount === 1 ? 'entry' : 'entries'}`}>
          <div className='service-timeline service-timeline-older'>{older}</div>
       </Collapsible>

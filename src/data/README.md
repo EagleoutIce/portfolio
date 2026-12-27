@@ -46,6 +46,10 @@ between a number and its unit (`576 ms`, `19.53 %`), inside `M. Di Agostino`,
 and before a conference year (`RSECon '25`). In `.tsx` files write `&nbsp;`
 instead; in plain JavaScript strings, `\u00a0`.
 
+Titles and names in `teaching.json`, `events.json`, and `seminars.json` that are
+not English take a `lang` (e.g. `"lang": "de"`), so screen readers pronounce them
+correctly.
+
 ## File details
 
 **`profile.json`** — `links[]` uses icon keys (`github`, `university`,

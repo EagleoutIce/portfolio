@@ -12,7 +12,7 @@ export function headerIsSticky(id = 'header'): boolean {
 
 export function Header({ children, compact }: HeaderProps) {
    const fullRef = useRef<HTMLElement>(null);
-   const barRef = useRef<HTMLElement>(null);
+   const barRef = useRef<HTMLDivElement>(null);
    const [shown, setShown] = useState(false);
 
    useEffect(() => {
@@ -45,9 +45,10 @@ export function Header({ children, compact }: HeaderProps) {
       <header ref={fullRef} className="header">
          {children}
       </header>
-      <header ref={barRef} className={`header sticky${shown ? ' shown' : ''}`} id="header" aria-hidden={!shown}>
+      {/* repeats the header above, hence not a second banner landmark */}
+      <div ref={barRef} className={`header sticky${shown ? ' shown' : ''}`} id="header" aria-hidden={!shown}>
          {compact ?? children}
          <div className="header-glue" />
-      </header>
+      </div>
    </>;
 }

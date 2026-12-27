@@ -19,6 +19,8 @@ const types = {
 interface Entry {
    readonly type: keyof typeof types;
    readonly title: string;
+   /** language of the title, if it is not English */
+   readonly lang?: string;
    readonly shortTitle: string;
    readonly startDate: Date;
    readonly endDate: Date;
@@ -55,7 +57,7 @@ export function getSeminarsTimeline(): CatItem[] {
       category: e.type,
       year: e.startDate.getFullYear(),
       month: e.startDate.getMonth() + 1,
-      title: <>{typeset(e.title)} <span className="seminar-short">({typeset(e.shortTitle)})</span></>,
+      title: <><span lang={e.lang}>{typeset(e.title)}</span> <span className="seminar-short">({typeset(e.shortTitle)})</span></>,
       people: types[e.type],
       venue: `${readableDateRange(e.startDate, e.endDate)} · ${e.location}`,
       links: e.link ? [{ label: 'link', href: e.link }] : undefined,
@@ -69,6 +71,7 @@ export function getSeminars() {
    .map(({
       type,
       title,
+      lang,
       shortTitle,
       startDate,
       endDate,
@@ -78,7 +81,7 @@ export function getSeminars() {
       const upcoming = startDate.getTime() > Date.now();
       return <li key={shortTitle} className={upcoming ? 'seminar-upcoming' : undefined}>
          <MaybeLink href={link}>
-            <strong>{typeset(title)} <span className='seminar-short'>({typeset(shortTitle)})</span></strong><br />
+            <strong><span lang={lang}>{typeset(title)}</span> <span className='seminar-short'>({typeset(shortTitle)})</span></strong><br />
             <span className='seminar-meta'>{types[type]}, {readableDateRange(startDate, endDate)}, {location}{upcoming ? ' (upcoming)' : ''}</span>
          </MaybeLink>
       </li>;
@@ -91,14 +94,14 @@ export function MySeminars() {
    const hidden = all.length - VISIBLE;
    const collapsed = hidden > 0 && !showAll;
    return <>
-      I was allowed to visit the following summer schools and seminars:
-      <ul className={`seminars-list${collapsed ? ' seminars-collapsed' : ''}`}>
+      <p className='plain'>I was allowed to visit the following summer schools and seminars:</p>
+      <ul className={`seminars-list${collapsed ? ' seminars-collapsed' : ''}`} role="list">
          {collapsed ? all.slice(0, VISIBLE) : all}
       </ul>
       {hidden > 0 &&
          <button type='button' className='bib-summary-toggle seminars-toggle' aria-expanded={showAll} onClick={() => setShowAll(v => !v)}>
             {showAll ? 'show fewer' : `${hidden} earlier ${hidden === 1 ? 'event' : 'events'}`}
-            <span className='bib-summary-toggle-chevron' />
+            <span className='bib-summary-toggle-chevron' aria-hidden="true" />
          </button>}
    </>;
 }

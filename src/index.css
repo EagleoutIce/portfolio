@@ -53,6 +53,8 @@ html, body {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* endless animations would flicker at that speed */
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -423,6 +425,10 @@ details.peeker[open]::details-content,
   margin: 0 0 .55em;
 }
 
+.abstract-head {
+  margin: 1em 0 0;
+}
+
 .thesis-abstract-note {
   font-size: smaller;
   font-style: italic;
@@ -446,10 +452,11 @@ h3 {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: -9999px;
   top: 0;
-  z-index: 100;
+  /* above the sticky header and the theme controls */
+  z-index: 5000;
   padding: .5em 1em;
   background-color: var(--background);
   color: var(--text);
@@ -459,4 +466,35 @@ h3 {
 
 .skip-link:focus {
   left: 0;
+}
+
+/* targets that are only focused by script (see util/a11y.ts) */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* keeps focused and jumped-to elements clear of the sticky header */
+html:has(body.compact-header) {
+  scroll-padding-top: 5rem;
+}
+
+/* a sentence leading into a list, without the usual paragraph spacing */
+.plain {
+  margin: 0;
+}
+
+/* whoever asks for more contrast gets no faded text or controls */
+@media (prefers-contrast: more) {
+  body.dark-theme, body.light-theme {
+    --soft-text: var(--text);
+    --semi-soft-text: var(--text);
+  }
+
+  .wrapper, .accent-picker, .accent-swatch.active, .project-card, .small-media-icon, .csl-entry,
+  .heading-link-hint, .page-label, .page-link, .news button, .news li,
+  .bibliography-header button, .service-grid > li > a, .seminars-list > li,
+  .pub-legend-count, .pub-legend-groupdot, .pub-crosslink, .slide-cover.on,
+  .document-cover, details.peeker summary {
+    opacity: 1 !important;
+  }
 }

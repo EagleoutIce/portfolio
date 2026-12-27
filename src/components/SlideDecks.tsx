@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
+import { Icon } from './Icon';
 import { SlideCarousel } from './SlideCarousel';
 import './SlideDecks.css';
 
@@ -25,13 +27,15 @@ function reducedMotion() {
     wrap around at either end, the dots below jump to a deck's frame, and a
     wide pill over them marks the decks in view */
 export function SlideDecks({ decks }: { decks: SlideDeck[] }) {
-   const track = useRef<HTMLDivElement>(null);
+   const track = useRef<HTMLUListElement>(null);
    const glide = useRef<number | undefined>(undefined);
    const firstRef = useRef(0);
    const [first, setFirstState] = useState(0);
    const [perView, setPerView] = useState(1);
    const [page, setPage] = useState(0);
    const [paused, setPaused] = useState(false);
+   /* switched off for good, unlike the momentary pause on hover/focus */
+   const [stopped, setStopped] = useState(false);
    const [visible, setVisible] = useState(false);
 
    /* decks that come into view start on their covers */
@@ -86,7 +90,7 @@ export function SlideDecks({ decks }: { decks: SlideDeck[] }) {
       timer reads the latest `next` through a ref, it changes every render */
    const nextRef = useRef<() => void>(() => {});
    useEffect(() => {
-      if(paused || !visible || reducedMotion()) {
+      if(paused || stopped || !visible || reducedMotion()) {
          return;
       }
       const round = Math.max(...decks.slice(first, first + perView).map(d => d.pages.length), 1);
@@ -98,7 +102,7 @@ export function SlideDecks({ decks }: { decks: SlideDeck[] }) {
          }
       }, HOLD_MS);
       return () => clearTimeout(timer);
-   }, [page, paused, visible, first, perView, decks]);
+   }, [page, paused, stopped, visible, first, perView, decks]);
 
    useEffect(() => () => {
       if(glide.current !== undefined) {
@@ -150,26 +154,34 @@ export function SlideDecks({ decks }: { decks: SlideDeck[] }) {
 
    /* hovering pauses, and so does keyboard focus; a mouse click on an arrow
       focuses it too, but should not stop the turning once the mouse has left */
-   return <div className="slide-decks" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+   return <section className="slide-decks" aria-roledescription="carousel" aria-label="Slide decks"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={e => e.target.matches(':focus-visible') && setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="slide-decks-row">
          <button type="button" className="slide-decks-arrow prev" aria-label="previous slides" onClick={prev}>‹</button>
-         <div className="slide-decks-track" ref={track} onScroll={update}>
+         <ul className="slide-decks-track" role="list" ref={track} onScroll={update}>
             {decks.map(({ title, href, pages }) =>
-               <div className="slide-container slide-deck" key={title}>
+               <li className="slide-container slide-deck" key={title}>
                   <a href={href} target="_blank" rel="noreferrer"><div className="slide-caption" title={title}>{title}</div></a>
                   <SlideCarousel pages={pages} href={href} label={title} imgClass="slide-cover" shown={page} onPick={setPage} />
-               </div>)}
-         </div>
+               </li>)}
+         </ul>
          <button type="button" className="slide-decks-arrow next" aria-label="next slides" onClick={next}>›</button>
       </div>
-      <div className="slide-decks-dots" role="tablist" aria-label="slide decks"
-         style={{ '--first': first, '--count': Math.min(perView, decks.length - first) } as CSSProperties}>
-         <span className="slide-decks-pill" aria-hidden="true" />
-         {decks.map(({ title }, i) =>
-            <button key={title} type="button" role="tab" aria-selected={i >= first && i < first + perView}
-               style={{ '--side': i < first ? -1 : i >= first + perView ? 1 : 0 } as CSSProperties}
-               aria-label={title} title={title} onClick={() => scrollToDeck(frameOf(i))} />)}
+      <div className="slide-decks-controls">
+         <div className="slide-decks-dots" role="group" aria-label="jump to a slide deck"
+            style={{ '--first': first, '--count': Math.min(perView, decks.length - first) } as CSSProperties}>
+            <span className="slide-decks-pill" aria-hidden="true" />
+            {decks.map(({ title }, i) =>
+               <button key={title} type="button" aria-current={i >= first && i < first + perView}
+                  style={{ '--side': i < first ? -1 : i >= first + perView ? 1 : 0 } as CSSProperties}
+                  aria-label={title} title={title} onClick={() => scrollToDeck(frameOf(i))} />)}
+         </div>
+         {!reducedMotion() &&
+            <button type="button" className="slide-decks-pause" onClick={() => setStopped(s => !s)}
+               aria-label={`${stopped ? 'start' : 'stop'} turning the slides automatically`}>
+               <Icon icon={stopped ? faPlay : faPause} />
+            </button>}
       </div>
-   </div>;
+   </section>;
 }

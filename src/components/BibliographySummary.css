@@ -11,8 +11,7 @@
 
 .conf-entry {
    display: inline-block;
-   margin-right: 1em;
-   margin-bottom: 0.25em;
+   margin: 0 1em .25em 0;
    word-break: keep-all;
 }
 
@@ -20,14 +19,29 @@
    margin-top: 0.5em;
 }
 
+.year-summary {
+   display: inline;
+}
+
 /* gaps shrink with the column, so the page summary wraps later */
 .page-summary {
+   padding: 0;
+   list-style: none;
    container-type: inline-size;
 }
 
 .page-summary .conf-entry,
 .page-summary .conf-year-banner {
    margin-right: clamp(.35em, 5.2cqi - 1.6em, 1em);
+}
+
+.page-summary > li:not(.conf-year-banner, .page-summary-break) {
+   display: inline;
+}
+
+/* starts a new line of badges */
+.page-summary-break {
+   height: 0;
 }
 
 /* revealed earlier years flow inline in the same container as the recent ones,
@@ -69,7 +83,6 @@
 .bib-summary-toggle:hover,
 .bib-summary-toggle:focus-visible {
    color: var(--accent-text);
-   outline: none;
 }
 
 /* chevron points down when collapsed, flips up once expanded */

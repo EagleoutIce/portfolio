@@ -79,9 +79,9 @@ export function ThemeButton() {
    /* uncontrolled on purpose: the native checkbox drives the day/night toggle
       animation, so React must not re-assign `checked` and stutter it */
    return (<div className="wrapper">
-      <input type="checkbox" id="hide-checkbox" aria-label="Toggle dark mode"
+      <input type="checkbox" role="switch" id="hide-checkbox" aria-label="Light mode"
          defaultChecked={theme === 'light-theme'} onChange={changeTheme} />
-      <label htmlFor="hide-checkbox" className="toggle">
+      <label htmlFor="hide-checkbox" className="toggle" aria-hidden="true">
          <span className="toggle-button" />
          <span className="star star-1"></span>
          <span className="star star-2"></span>

@@ -4,6 +4,7 @@ import "./TitleName.css";
 import { SocialMediaIcon } from "./SocialMediaIcon";
 import { Tooltip } from "react-tooltip";
 import { headerIsSticky } from "./Header";
+import { scrollBehavior } from "../util/a11y";
 
 /* faster shapes on hover; the playback rate keeps them in place, a new
    animation-duration would make them jump */
@@ -91,7 +92,7 @@ export default function TitleName({ name, subtitle, imageSrc, imageSrcDark, medi
 
    const onImageClick = () => {
       if(headerIsSticky()) {
-         window.scrollTo({top: 0, behavior: 'smooth'});
+         window.scrollTo({top: 0, behavior: scrollBehavior()});
          history.replaceState(null, '', window.location.pathname + window.location.search);
          return;
       }
@@ -117,7 +118,7 @@ export default function TitleName({ name, subtitle, imageSrc, imageSrcDark, medi
          <span className="profile-blob" aria-hidden="true" />
          <span className="profile-pane" aria-hidden="true" />
          <span className="profile-crop">
-            <img src={imageSrc} alt={name} decoding="async" width={260} height={344}
+            <img src={imageSrc} alt={`Portrait of ${name}`} decoding="async" width={260} height={344}
                className="profile-image profile-image-light" />
             <img src={imageSrcDark} alt="" aria-hidden="true" decoding="async" width={260} height={344}
                className="profile-image profile-image-dark" />
@@ -129,15 +130,15 @@ export default function TitleName({ name, subtitle, imageSrc, imageSrcDark, medi
             ? <h1 className="profile-name">{name} <br /></h1>
             : <span className="profile-name">{name} <br /></span>}
          <span className="profile-subtitle">{subtitle}<br /></span>
-         <span className="profile-sm">{
+         <ul className="profile-sm" role="list" aria-label="Contact and profiles">{
             Object.entries(mediaLinks).map(([key, {icon, href}]) => {
                const idKey = idPrefix + key.replace(/\s/g, '-').toLowerCase();
-               return <div key={idKey} style={{display: 'inline'}}>
+               return <li key={idKey}>
                   <SocialMediaIcon href={href} icon={icon} label={key} key={idKey} id={`small-media-icon-${idKey}`} />
                   <Tooltip anchorSelect={`#small-media-icon-${idKey}`} content={key} key={`tt-${idKey}`} place="bottom" noArrow style={{ padding: '5px 9px', lineHeight: 1.35}}/>
-               </div>;
+               </li>;
             })
-         }</span>
+         }</ul>
       </div>
    </div>;
 }

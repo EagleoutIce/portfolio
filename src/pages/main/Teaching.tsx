@@ -1,7 +1,6 @@
 import { MaybeLink } from "../../components/MaybeLink";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { faFilePdf, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
-import { Tooltip } from "react-tooltip";
 import { SocialMediaIcon } from "../../components/SocialMediaIcon";
 import ShortLong from "../../components/Acronym";
 import { escapeId } from "../../util/id";
@@ -13,6 +12,8 @@ import documentsData from "../../data/documents.json";
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { StaticQuickLinks } from '../../components/QuickLinks';
 import { SectionHeading } from '../../components/SectionHeading';
+import { FilterButton } from '../../components/FilterButton';
+import { LiveStatus } from '../../components/LiveStatus';
 import { Pagination } from '../../components/Pagination';
 import { Collapsible } from '../../components/Collapsible';
 import { SlideDecks } from '../../components/SlideDecks';
@@ -38,6 +39,8 @@ interface Term {
 
 interface Teaching {
    name: string;
+   /** language of the name, if it is not English */
+   lang?: string;
    role: 'teaching-assistant' | 'tutor' | 'lecturer' | 'guest-lecturer';
    /** category on the detail page, defaults to the role */
    category?: string;
@@ -93,7 +96,7 @@ function termNode(name: string, t: Term) {
       {t.github && <>&nbsp;<SocialMediaIcon icon={faGithub} className="small" href={t.github} label={`${name} material on GitHub`} /></>}
    </>;
    if(t.topic) {
-      return <>{label}&nbsp;<ShortLong id={escapeId(`${name}-${t.year}-${t.term}`)} long={t.desc ?? t.topic}
+      return <>{label}&nbsp;<ShortLong long={t.desc ?? t.topic} spoken={t.href ? 'none' : 'append'}
          short={<>({t.topic})&nbsp;<SocialMediaIcon icon={faInfoCircle} className="small" href={t.href} label={`details on ${t.desc ?? t.topic}`} /></>} />{icons}</>;
    }
    if(t.github || t.pdf) {
@@ -104,20 +107,22 @@ function termNode(name: string, t: Term) {
 
 export function getLecturesList(): { categories: Record<string, CatDef>; order: string[]; items: CatItem[] } {
    const items: CatItem[] = [];
-   for(const { name, role, category, link, note, material, terms } of teaching) {
+   for(const { name, lang, role, category, link, note, material, terms } of teaching) {
       const links = [
          ...(link ? [{ label: 'course', href: link }] : []),
          ...(material ?? []),
       ];
-      for(const t of terms) {
+      for(const [i, t] of terms.entries()) {
+         /* a course can run several times in one term, number the repetitions */
+         const repetition = terms.slice(0, i).filter(o => o.year === t.year && o.term === t.term).length;
          const termLinks = [...links, ...(t.material ?? [])];
          const month = t.term === 'WT' ? 10 : 4;
          items.push({
-            key: `${escapeId(name)}-${t.year}-${t.term}`,
+            key: `${escapeId(name)}-${t.year}-${t.term}${repetition > 0 ? `-${repetition + 1}` : ''}`,
             category: category ?? role,
             year: t.year,
             month,
-            title: t.topic ? <>{name}&nbsp;&mdash;&nbsp;{t.topic}</> : name,
+            title: <><span lang={lang}>{name}</span>{t.topic && <>&nbsp;&mdash;&nbsp;{t.topic}</>}</>,
             people: note,
             date: monthToString[month - 1],
             venue: t.term === 'WT' ? 'Winter Term' : 'Summer Term',
@@ -133,7 +138,7 @@ export function getLecturesList(): { categories: Record<string, CatDef>; order: 
    };
 }
 
-export function getTeachings(types?: ReadonlySet<TeachingRole>): { def: [li: JSX.Element, tooltip: JSX.Element | undefined][], roles: Map<TeachingRole, number> } {
+export function getTeachings(types?: ReadonlySet<TeachingRole>): { def: JSX.Element[], roles: Map<TeachingRole, number> } {
    const roles = new Map<TeachingRole, number>();
    for(const { role, terms } of teaching) {
       roles.set(role, (roles.get(role) ?? 0) + terms.length);
@@ -141,18 +146,16 @@ export function getTeachings(types?: ReadonlySet<TeachingRole>): { def: [li: JSX
    const def = teaching
       .filter(({ role }) => !types || types.size === 0 || types.has(role))
       .toSorted((a, b) => a.name.localeCompare(b.name))
-      .map(({ name, terms, link, role, note }): [JSX.Element, JSX.Element | undefined] => {
-         const id = escapeId(name);
+      .map(({ name, lang, terms, link, role, note }) => {
          const { short, long } = RoleMap[role];
          const style = { '--role-color': LECTURE_CATEGORIES[role].color } as CSSProperties;
-         return [<li key={id} className='teaching-entry' style={style}>
-            <ShortLong short={<span className='teaching-role-tag'>{short}</span>} long={long} id={'type-' + name} />
-            <MaybeLink href={link}><strong id={'link-' + id}>{name}</strong></MaybeLink><span className='teaching-count'>{terms.length}&times;</span><br />
+         return <li key={name} className='teaching-entry' style={style}>
+            <ShortLong short={<span className='teaching-role-tag'>{short}</span>} long={long} />
+            <MaybeLink href={link} lang={lang} tooltip={note}><strong>{name}</strong></MaybeLink><span className='teaching-count'>{terms.length}&times;</span><br />
             <span className='teaching-terms'>
-               {terms.map(t => <span key={`${t.year}-${t.term}`} className='teaching-term'>{termNode(name, t)}</span>)}
+               {terms.map((t, i) => <span key={i} className='teaching-term'>{termNode(name, t)}</span>)}
             </span>
-         </li>,
-         note ? <Tooltip anchorSelect={`#${'link-' + id}`} content={note} key={`tt-${'link-' + id}`} place="bottom" style={{ padding: '5px 9px', lineHeight: 1.35 }} /> : undefined];
+         </li>;
       });
    return { def, roles };
 }
@@ -185,10 +188,10 @@ export function getSlides() {
 
 export function getDocuments() {
    return documents.map(({ title, href, cover }) =>
-      <div className="document-container" key={title}><a href={href} target="_blank" rel="noreferrer">
+      <li className="document-container" key={title}><a href={href} target="_blank" rel="noreferrer">
          <div className="document-caption" title={title}>{title}</div>
          <img src={cover} alt="" className="document-cover" loading="lazy" decoding="async" />
-      </a></div>);
+      </a></li>);
 }
 
 const THESES_PAGE_SIZE = 5;
@@ -236,16 +239,16 @@ export function SupervisedTheses() {
    const currentPage = Math.min(page, Math.max(0, totalPages - 1));
 
    return <>
-      <div className='filter-row'>
+      <div className='filter-row' role='group' aria-label='Filter theses by type'>
          {getThesisTypes().map(({ key, abbr, label, count }) =>
-            <button key={key} className={selectedType === key ? 'filter-active' : 'filter-inactive'}
-               title="shows entries of the selected type (exclusive)" onClick={() => toggle(key)}>
-               <span className='filter-count'>{count}&times;</span>
+            <FilterButton key={key} active={selectedType === key} count={count}
+               title="shows entries of the selected type (exclusive)" onToggle={() => toggle(key)}>
                <span className='small-caps'>{abbr}</span> = {label}
-            </button>
+            </FilterButton>
          )}
          <span className='filter-mode'>(exclusive)</span>
       </div>
+      <LiveStatus>{`${visible.length} ${visible.length === 1 ? 'thesis' : 'theses'}, page ${currentPage + 1} of ${Math.max(1, totalPages)}`}</LiveStatus>
       {/* reversed enumeration so the newest entry shows the total count */}
       <ol className='teachings-list theses-list' reversed start={visible.length - currentPage * THESES_PAGE_SIZE}>
          {visible.slice(currentPage * THESES_PAGE_SIZE, (currentPage + 1) * THESES_PAGE_SIZE).map(t => t.li)}
@@ -269,40 +272,39 @@ export function MyTeaching() {
    const slides = getSlides();
    const documents = getDocuments();
    return <>
-      <StaticQuickLinks sections={{
+      <StaticQuickLinks label="Teaching" sections={{
          lectures: { page: 'lectures' },
          theses: { page: 'theses' },
          slides: { page: 'slides' },
          documents: { page: 'documents' }
-      }}></StaticQuickLinks>
+      }} />
 
       <SectionHeading id="lectures" as="h3" href="#/all-lectures" linkHint="detailed list">Lectures, Seminars, and Projects</SectionHeading>
-      As part of my work at Ulm University, I am involved in teaching:
+      <p className='plain'>As part of my work at Ulm University, I am involved in teaching:</p>
 
-      <div className='filter-row'>
-         {roleLegend.map(([type, abbr, lab]) =>
-            <button key={type} className={roles.has(type) ? 'filter-active' : 'filter-inactive'}
-               title="shows entries matching any selected role" onClick={() => toggle(type)}>
-               <span className='filter-count'>{teachingCounts.get(type)}&times;</span>
-               <span className='small-caps'>{abbr}</span> = {lab}
-            </button>
+      <div className='filter-row' role='group' aria-label='Filter teaching by role'>
+         {roleLegend.map(([type, abbr, label]) =>
+            <FilterButton key={type} active={roles.has(type)} count={teachingCounts.get(type)}
+               title="shows entries matching any selected role" onToggle={() => toggle(type)}>
+               <span className='small-caps'>{abbr}</span> = {label}
+            </FilterButton>
          )}
          <span className='filter-mode'>(matches any)</span>
       </div>
+      <LiveStatus>{`${teachings.length} ${teachings.length === 1 ? 'course' : 'courses'} shown`}</LiveStatus>
 
-      <ul className='teachings-list lectures-columns lectures-list'>
-         {teachings.map(t => t[0])}
+      <ul className='teachings-list lectures-columns lectures-list' role='list'>
+         {teachings}
       </ul>
-      {teachings.map(t => t[1]).filter(e => e !== undefined)}
 
-      I have also created various teaching materials, including partial and complete lectures (e.g., with "<a className="link" target="_blank" rel="noreferrer" href="https://www.uni-ulm.de/in/sp/teaching/grundlagen-der-praktischen-informatik/">Grundlagen der praktischen Informatik</a>", "<a className="link" target="_blank" rel="noreferrer" href="https://www.uni-ulm.de/in/sp/teaching/software-quality-assurance/">Software Quality Assurance</a>", and "<a className="link" target="_blank" rel="noreferrer" href="https://www.uni-ulm.de/in/sp/teaching/functional-programming-2/">Functional Programming 2</a>").
+      <p className="plain">I have also created various teaching materials, including partial and complete lectures (e.g., with "<a className="link" target="_blank" rel="noreferrer" lang="de" href="https://www.uni-ulm.de/in/sp/teaching/grundlagen-der-praktischen-informatik/">Grundlagen der praktischen Informatik</a>", "<a className="link" target="_blank" rel="noreferrer" href="https://www.uni-ulm.de/in/sp/teaching/software-quality-assurance/">Software Quality Assurance</a>", and "<a className="link" target="_blank" rel="noreferrer" href="https://www.uni-ulm.de/in/sp/teaching/functional-programming-2/">Functional Programming 2</a>").</p>
 
       <SectionHeading id="theses" as="h3" href="#/all-theses" linkHint="detailed list">Supervised Theses</SectionHeading>
 
-      So far, I had the pleasure of supervising the following theses:
-      <div style={{ fontSize: 'smaller', color: 'var(--soft-text)' }}>
+      <p className='plain'>So far, I had the pleasure of supervising the following theses:</p>
+      <p className='plain' style={{ fontSize: 'smaller', color: 'var(--soft-text)' }}>
          Please note that this list only contains theses whose authors agreed to be listed and named publicly.
-      </div>
+      </p>
 
       <SupervisedTheses />
 
@@ -314,9 +316,9 @@ export function MyTeaching() {
 
       <Collapsible title={<SectionHeading id="documents" as="h3">Documents</SectionHeading>}
          count={`${documents.length} ${documents.length === 1 ? 'document' : 'documents'}`}>
-         <div className='documents-list'>
+         <ul className='documents-list' role='list'>
             {documents}
-         </div>
+         </ul>
          <div className='no-outer main'>
             For more, check out my <a target="_blank" rel="noreferrer" href="https://github.com/EagleoutIce" >GitHub Page</a>.
          </div>

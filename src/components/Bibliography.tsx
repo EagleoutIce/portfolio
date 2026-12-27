@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./Bibliography.css";
+import { FilterButton } from "./FilterButton";
+import { LiveStatus } from "./LiveStatus";
 import { Pagination } from "./Pagination";
 import bibliography from "../data/bibliography.json";
 import { loadBib } from "../data/bibSources";
@@ -59,8 +61,8 @@ export function Bibliography({ source, type, filters, pageSize = PAGE_SIZE }: Bi
    const { formatted, data } = useMemo(() => {
       const { entries, data } = bibliography[source];
       const formatted = entries.map((entry, index) =>
-         `<div key=${index} class="bib-entry">
-            <div class="bib-index">[<span class="bib-number">${entries.length - index}</span>]</div> ${entryReplace(entry)}</div>`);
+         `<li class="bib-entry">
+            <div class="bib-index">[<span class="bib-number">${entries.length - index}</span>]</div> ${entryReplace(entry)}</li>`);
       return { formatted, data: data as Record<string, unknown>[] };
    }, [source]);
 
@@ -92,20 +94,11 @@ export function Bibliography({ source, type, filters, pageSize = PAGE_SIZE }: Bi
       for(const [name, predicate] of Object.entries(filters)) {
          const count = data.filter(d => predicate(d)).length;
          filterElems.push(
-            <button
-               key={`filter-btn-${name}`}
-               className={activeFilters[name] ? 'filter-active' : 'filter-inactive'}
+            <FilterButton key={`filter-btn-${name}`} active={activeFilters[name]} count={count}
                title="entries have to match all selected filters"
-               onClick={() => {
-                  setActiveFilters((prev) => {
-                     const newState = { ...prev };
-                     newState[name] = !newState[name];
-                     return newState;
-                  });
-               }}
-            >
-              <span className='filter-count'>{count}&times;</span>{name}
-            </button>
+               onToggle={() => setActiveFilters(prev => ({ ...prev, [name]: !prev[name] }))}>
+               {name}
+            </FilterButton>
          );
       }
    }
@@ -115,11 +108,15 @@ export function Bibliography({ source, type, filters, pageSize = PAGE_SIZE }: Bi
    );
 
    return <>
-      <div className="bibliography-header"><button type="button" onClick={() => void downloadBib(source, type)}>download <span className="code">.bib</span></button></div>
-      <div className="bibliography-filters">
-         {filterElems.length > 0 ? <>{filterElems}<span className='filter-mode'>(matches all)</span></> : <span></span>}
-      </div>
-      <div className="bibliography" dangerouslySetInnerHTML={{ __html: bib }} />
+      <div className="bibliography-header"><button type="button" aria-label={`download .bib of ${type}`} onClick={() => void downloadBib(source, type)}>download <span className="code">.bib</span></button></div>
+      {filterElems.length > 0 ?
+         <div className="bibliography-filters" role="group" aria-label={`Filter ${type}`}>
+            {filterElems}<span className='filter-mode'>(matches all)</span>
+         </div> : <div className="bibliography-filters" />}
+      <LiveStatus>
+         {`${type}: ${allEntries.length} ${allEntries.length === 1 ? 'entry' : 'entries'}, page ${currentPage + 1} of ${totalPages}`}
+      </LiveStatus>
+      <ul className="bibliography" role="list" dangerouslySetInnerHTML={{ __html: bib }} />
       {pagination}
    </>;
 }

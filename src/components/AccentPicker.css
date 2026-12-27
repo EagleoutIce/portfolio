@@ -1,5 +1,5 @@
 /* sits just left of the day/night toggle. collapsed it shows only the current
-   accent as a single dot; hovering (or keyboard focus) expands the full row to
+   accent as a single dot, next to a small "Aa" in the current typeface; hovering (or keyboard focus) expands the full row to
    the left, away from the toggle. */
 .accent-picker {
    position: fixed;
@@ -22,7 +22,7 @@
       click target (an animated width made them briefly too thin to hit).
       kept deliberately faint at rest so the two header controls recede and
       don't unbalance the bar — full colour only returns on hover/focus. */
-   opacity: .18;
+   opacity: .5;
    transition: opacity .3s ease, background-color .3s, border-color .3s,
       box-shadow .3s, top .35s ease, right .35s ease;
 }
@@ -38,13 +38,6 @@
    /* just enough edge to separate it from the page — no hard outline */
    border-color: color-mix(in srgb, var(--text) 5%, transparent);
    box-shadow: 0 3px 12px -4px var(--soft-glow);
-}
-
-/* touch devices can't hover, so keep it a little more present */
-@media (hover: none) {
-   .accent-picker {
-      opacity: .4;
-   }
 }
 
 /* small screens (<=1200px, no compact bar): the toggle is a non-rotated
@@ -112,10 +105,12 @@ body.compact-header .accent-picker {
    pointer-events: none;
 }
 
-/* idle, the single visible dot is small and needs no selection ring */
+/* idle, the single visible dot is small and needs no selection ring. a filled
+   dot stands out more than the letters beside it, so it is dimmed further */
 .accent-picker:not(:hover):not(:focus-within):not(.open) .accent-swatch.active {
    width: 10px;
    height: 10px;
+   opacity: .4;
    border-color: transparent;
 }
 
@@ -160,6 +155,7 @@ body.dark-theme .accent-picker.open .accent-swatch {
    .accent-picker:not(:hover):not(:focus-within):not(.open) .accent-swatch.active {
       width: 20px;
       height: 20px;
+      opacity: .8;
    }
 }
 
@@ -194,7 +190,7 @@ body.dark-theme .accent-picker.open .accent-swatch {
 
 /* font choices sit left of the colours (the row expands leftward), each an
    "Aa" set in its own typeface. like the swatches they override the global
-   filled-button look and fold away completely while the picker is collapsed */
+   filled-button look; while the picker is collapsed only the current one stays */
 .font-swatch {
    min-width: 0;
    height: 22px;
@@ -217,14 +213,16 @@ body.dark-theme .accent-picker.open .accent-swatch {
 }
 
 /* quiet text controls: no fill on hover (it collided with the neighbour's
-   ring), only the ink darkens; the current face keeps a soft ring */
+   ring), only the ink darkens; the current face is tinted in the accent, like the
+   active filters */
 .font-swatch:hover {
    color: var(--text);
 }
 
 .font-swatch.active {
    color: var(--text);
-   border-color: color-mix(in srgb, var(--text) 26%, transparent);
+   border-color: var(--accent-text);
+   background-color: var(--main-color-transparent);
 }
 
 .picker-divider {
@@ -233,7 +231,7 @@ body.dark-theme .accent-picker.open .accent-swatch {
    background: color-mix(in srgb, var(--text) 18%, transparent);
 }
 
-.accent-picker:not(:hover):not(:focus-within):not(.open) :is(.font-swatch, .picker-divider) {
+.accent-picker:not(:hover):not(:focus-within):not(.open) :is(.font-swatch:not(.active), .picker-divider) {
    width: 0;
    height: 0;
    padding: 0;
@@ -241,4 +239,14 @@ body.dark-theme .accent-picker.open .accent-swatch {
    border-width: 0;
    overflow: hidden;
    pointer-events: none;
+}
+
+/* idle, the current typeface is previewed by its bare letters */
+.accent-picker:not(:hover):not(:focus-within):not(.open) .font-swatch.active {
+   height: auto;
+   margin: 0 5px 0 0;
+   padding: 0;
+   border-width: 0;
+   background: none;
+   font-size: 12px;
 }

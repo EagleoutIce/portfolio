@@ -234,7 +234,7 @@ export function renderAbstract(text: string): ReactNode {
 function abstractDetails(pub: Pub): ReactNode {
    if(!pub.abstract) return undefined;
    return <details className="pub-collapse">
-      <summary>Abstract</summary>
+      <summary>Abstract<span className="sr-only"> of {pub.title}</span></summary>
       <div className="pub-collapse-body pub-abstract">{renderAbstract(pub.abstract)}</div>
    </details>;
 }

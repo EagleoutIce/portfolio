@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { LiveStatus } from './LiveStatus';
+import { focusElement, scrollBehavior } from '../util/a11y';
 import '../pages/publications/PublicationsPage.css';
 
 export interface CatDef {
@@ -25,6 +27,15 @@ export interface CatItem {
    /** small diamond cross-link to the same entry elsewhere (e.g. the global
        timeline, or — from the timeline — back to the source list) */
    readonly crosslink?: { href: string; label: string; title?: string };
+}
+
+const titleId = (it: CatItem) => `title-${it.key}`;
+
+/** labels like "DOI" repeat in every entry: append the entry's title to the
+    link's accessible name, so it also makes sense in a list of links */
+function namedWithTitle(it: CatItem, link: string) {
+   const id = `${link}-${it.key}`;
+   return { id, 'aria-labelledby': `${id} ${titleId(it)}` };
 }
 
 interface CategorizedListProps {
@@ -102,7 +113,8 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
       const el = document.getElementById(`y-${year}`);
       if(!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY - 8;
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({ top, behavior: scrollBehavior() });
+      el.querySelector<HTMLElement>('.pub-year-label')?.focus({ preventScroll: true });
    };
 
    const entryHref = (key: string) => `${window.location.hash.split('?')[0]}?e=${encodeURIComponent(key)}`;
@@ -130,17 +142,18 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
       requestAnimationFrame(() => {
          el.scrollIntoView({ block: 'start' });
          el.classList.add('pub-entry-flash');
+         focusElement(el);
       });
    }, []);
 
    const chip = (c: string) =>
-      <button key={c}
+      <button type="button" key={c}
          className={`pub-legend-chip${active.has(c) ? ' active' : ''}`}
          style={{ ['--cat-color']: categories[c].color } as CSSProperties}
          aria-pressed={active.has(c)}
          title={categories[c].label}
          onClick={() => toggle(c)}>
-         <span className="pub-legend-dot" />
+         <span className="pub-legend-dot" aria-hidden="true" />
          {categories[c].label}
          <span className="pub-legend-count">{counts.get(c)}</span>
       </button>;
@@ -156,7 +169,7 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
    return <>
       {lead && <p className="pub-lead">{lead}</p>}
       {presentGroups
-         ? <div className="pub-legend-grouped">
+         ? <div className="pub-legend-grouped" role="group" aria-label="Filter by category">
             {presentGroups.map(g => {
                const isCollapsed = collapsed.has(g.label);
                const allOn = g.cats.every(c => active.has(c));
@@ -166,11 +179,12 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
                const sum = (cats: string[]) => cats.reduce((n, c) => n + (counts.get(c) ?? 0), 0);
                const shownN = activeN ? sum(g.cats.filter(c => active.has(c))) : sum(g.cats);
                return <div className={`pub-legend-group${isCollapsed ? ' collapsed' : ''}${activeN ? ' filtering' : ''}`}
+                  role="group" aria-label={g.label}
                   key={g.label} style={{ ['--g']: categories[g.cats[0]].color } as CSSProperties}>
                   <div className="pub-legend-grouphead">
-                     <button className={`pub-legend-groupdot${allOn ? ' all' : ''}`} aria-pressed={allOn}
-                        title={`Filter all ${g.label}`} onClick={() => toggleGroup(g.cats)} />
-                     <button className="pub-legend-groupname" aria-expanded={!isCollapsed}
+                     <button type="button" className={`pub-legend-groupdot${allOn ? ' all' : ''}`} aria-pressed={allOn}
+                        aria-label={`Filter all ${g.label}`} title={`Filter all ${g.label}`} onClick={() => toggleGroup(g.cats)} />
+                     <button type="button" className="pub-legend-groupname" aria-expanded={!isCollapsed}
                         onClick={() => toggleCollapse(g.label)}>
                         <span className="pub-legend-grouplabel">{g.label}</span>
                         <span className="pub-legend-groupcount">{shownN}</span>
@@ -181,7 +195,7 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
                </div>;
             })}
             {presentGroups.length > 1 &&
-               <button className="pub-legend-reset"
+               <button type="button" className="pub-legend-reset"
                   aria-expanded={!allCollapsed}
                   onClick={() => setCollapsed(allCollapsed
                      ? new Set()
@@ -189,13 +203,15 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
                   {allCollapsed ? 'expand all' : 'collapse all'}
                </button>}
             {active.size > 0 &&
-               <button className="pub-legend-reset" onClick={() => setActive(new Set())}>clear filters</button>}
+               <button type="button" className="pub-legend-reset" onClick={() => setActive(new Set())}>clear filters</button>}
          </div>
-         : <div className="pub-legend">
+         : <div className="pub-legend" role="group" aria-label="Filter by category">
             {order.filter(c => counts.has(c)).map(chip)}
             {order.filter(c => counts.has(c)).length > 1 &&
                <span className="pub-legend-mode">(matches any)</span>}
          </div>}
+
+      <LiveStatus>{`${shown.length} of ${items.length} entries shown`}</LiveStatus>
 
       <div className="pub-list">
          {byYear.map(([year, entries], i) => {
@@ -203,34 +219,38 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
             return <section className={`pub-year-group${isYearCollapsed ? ' collapsed' : ''}`} id={`y-${year}`} key={year}>
                <div className="pub-year">
                   {i > 0 &&
-                     <button className="pub-year-nav up" aria-label="Previous (newer) year"
+                     <button type="button" className="pub-year-nav up" aria-label="Previous (newer) year"
                         onClick={() => jump(byYear[i - 1][0])} />}
-                  <button className="pub-year-label" aria-expanded={!isYearCollapsed}
-                     title={isYearCollapsed ? `Expand ${year}` : `Collapse ${year}`}
-                     onClick={() => toggleYear(year)}>
-                     {year}
-                     <span className="pub-year-count">{entries.length}</span>
-                     <span className="pub-year-chevron" aria-hidden />
-                  </button>
+                  <h2 className="pub-year-heading">
+                     <button type="button" className="pub-year-label" aria-expanded={!isYearCollapsed}
+                        title={isYearCollapsed ? `Expand ${year}` : `Collapse ${year}`}
+                        onClick={() => toggleYear(year)}>
+                        {year}
+                        <span className="pub-year-count">{entries.length}<span className="sr-only"> {entries.length === 1 ? 'entry' : 'entries'}</span></span>
+                        <span className="pub-year-chevron" aria-hidden />
+                     </button>
+                  </h2>
                   {i < byYear.length - 1 &&
-                     <button className="pub-year-nav down" aria-label="Next (older) year"
+                     <button type="button" className="pub-year-nav down" aria-label="Next (older) year"
                         onClick={() => jump(byYear[i + 1][0])} />}
                </div>
                {!isYearCollapsed &&
-               <ul className="pub-year-entries">
+               <ul className="pub-year-entries" role="list">
                   {entries.map(it =>
                      <li className="pub-entry" id={`e-${it.key}`} key={it.key} style={{ ['--cat-color']: categories[it.category].color } as CSSProperties}>
                         <div className="pub-tagcol">
-                           <a className="pub-tag" href={entryHref(it.key)} title={`${categories[it.category].label} (link to this entry)`}>{categories[it.category].short}</a>
+                           <a className="pub-tag" href={entryHref(it.key)}
+                              aria-label={`${categories[it.category].short}: ${categories[it.category].label} (link to this entry)`}
+                              title={`${categories[it.category].label} (link to this entry)`}>{categories[it.category].short}</a>
                            {numbered && <span className="pub-num">{numbers.get(it.key)}</span>}
                         </div>
                         <div className="pub-body">
-                           <div className="pub-entry-title">{it.title}</div>
+                           <div className="pub-entry-title" id={titleId(it)}>{it.title}</div>
                            {(it.people || it.crosslink) &&
                               <div className="pub-authors">
                                  {it.people}
                                  {it.crosslink &&
-                                    <a className="pub-crosslink" href={it.crosslink.href} title={it.crosslink.title ?? it.crosslink.label}>
+                                    <a className="pub-crosslink" {...namedWithTitle(it, 'crosslink')} href={it.crosslink.href} title={it.crosslink.title ?? it.crosslink.label}>
                                        <span className="pub-crosslink-diamond" aria-hidden>◆</span>{it.crosslink.label}
                                     </a>}
                               </div>}
@@ -240,8 +260,8 @@ export function CategorizedList({ categories, order, items, lead, numbered, grou
                                  {it.venue && <span className="pub-venue">{it.venue}</span>}
                                  {it.links && it.links.length > 0 &&
                                     <span className="pub-links">
-                                       {it.links.map(l =>
-                                          <a key={l.href} className="pub-link" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
+                                       {it.links.map((l, n) =>
+                                          <a key={l.href} className="pub-link" {...namedWithTitle(it, `link-${n}`)} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
                                        )}
                                     </span>}
                               </div>}

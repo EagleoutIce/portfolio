@@ -11,6 +11,7 @@ import { scrollTo } from './components/QuickLinks';
 import { ErrorBoundary, useRoute } from './util/router';
 import { Tooltip } from 'react-tooltip';
 import { INLINE_TOOLTIP_ID } from './util/text';
+import { focusElement } from './util/a11y';
 
 /* the detail lists load on demand, keeping the initial bundle small */
 const PublicationsPage = lazy(() => import('./pages/publications/PublicationsPage').then(m => ({ default: m.PublicationsPage })));
@@ -21,7 +22,9 @@ const LecturesPage = lazy(() => import('./pages/detail/DetailPages').then(m => (
 const EventsPage = lazy(() => import('./pages/detail/DetailPages').then(m => ({ default: m.EventsPage })));
 
 function Lazy({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<p style={{ marginTop: '3em' }}>Loading…</p>}>{children}</Suspense>;
+  return <Suspense fallback={
+    <main id="main-content"><p role="status" style={{ marginTop: '3em' }}>Loading…</p></main>
+  }>{children}</Suspense>;
 }
 
 const PAGES: Record<string, JSX.Element> = {
@@ -39,7 +42,7 @@ const PAGES: Record<string, JSX.Element> = {
         Ulm University <br />
         Institute of Software Engineering and Programming Languages<br />
         James-Franck-Ring<br />
-        Gebäudekreuz O27, Niveau 4<br />
+        <span lang="de">Gebäudekreuz O27, Niveau 4</span><br />
         D-89081 Ulm
       </div>
     }
@@ -59,9 +62,18 @@ function App() {
   return page ?? <MainPage />;
 }
 
+/* the hash is the route, so following the skip link natively would leave the
+   current page: jump there by hand */
+function skipToContent(e: React.MouseEvent) {
+  e.preventDefault();
+  const main = document.getElementById('main-content');
+  main?.scrollIntoView();
+  focusElement(main);
+}
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <a className="skip-link" href="#main-content">Skip to content</a>
+    <a className="skip-link" href="#main-content" onClick={skipToContent}>Skip to content</a>
     <ErrorBoundary fallback={<NotFound />}>
       <App />
     </ErrorBoundary>

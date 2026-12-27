@@ -21,7 +21,13 @@
   align-items: start;
 }
 
+.service-year-group > .service-year-head {
+  margin: 0;
+  letter-spacing: normal;
+}
+
 .service-year-head {
+  line-height: inherit;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: 1em;

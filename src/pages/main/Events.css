@@ -8,6 +8,11 @@
   margin-bottom: 5px;
 }
 
+.event-count {
+  font-size: smaller;
+  color: var(--soft-text);
+}
+
 .event-time {
   display: inline-block;
   white-space: nowrap;

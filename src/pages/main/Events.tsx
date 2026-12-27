@@ -1,5 +1,4 @@
 import { MaybeLink } from "../../components/MaybeLink";
-import { Tooltip } from "react-tooltip";
 import { escapeId } from "../../util/id";
 import { monthToString } from "./Honors";
 import type { CatDef, CatItem } from "../../components/CategorizedList";
@@ -21,6 +20,8 @@ type EventKind = 'multiday' | 'practicum' | 'singleday';
 
 interface Event {
    name: string;
+   /** language of the name, if it is not English */
+   lang?: string;
    occ: Occurrence[];
    where: string;
    kind: EventKind;
@@ -44,7 +45,10 @@ function occTime(o: Occurrence, fallbackLink?: string) {
       || (o.year === now.getFullYear() && o.month !== undefined && o.month > now.getMonth() + 1);
    const href = o.href ?? fallbackLink;
    const className = 'event-time' + (isFuture ? ' future-time' : '');
-   const label = <>{o.month !== undefined ? monthToString[o.month - 1] + ' ' : ''}{o.year}</>;
+   const label = <>
+      {o.month !== undefined ? monthToString[o.month - 1] + ' ' : ''}{o.year}
+      {isFuture && <span className="sr-only"> (upcoming)</span>}
+   </>;
    return <span key={`t-${o.month ?? 'x'}-${o.year}`}>
       {href
          ? <a className={className} href={href} target="_blank" rel="noreferrer">{label}</a>
@@ -54,22 +58,15 @@ function occTime(o: Occurrence, fallbackLink?: string) {
 }
 
 export function MyEvents(): JSX.Element {
-   const e = events.toSorted((a, b) => a.name.localeCompare(b.name)).map(({ name, occ, link, where, note }) => {
-      const id = escapeId(name);
-      const when = occ.map(o => occTime(o, link));
-      return [<li key={id}>
-         <MaybeLink href={link}> <span style={{ fontSize: 'smaller', color: 'var(--soft-text)' }}>{occ.length}×</span><strong id={'link-' + id}>{typeset(name)}</strong>&nbsp;&nbsp;({where})</MaybeLink><br />
-         {when}
-      </li>,
-      note ? <Tooltip anchorSelect={`#${'link-' + id}`} content={note} key={`tt-${'link-' + id}`} place="bottom" style={{ padding: '5px 9px', lineHeight: 1.35 }} /> : undefined];
-   });
-
-   return <>
-      <ul className='events-list'>
-         {e.map(t => t[0])}
-      </ul>
-      {e.map(t => t[1]).filter(e => e !== undefined)}
-   </>
+   return <ul className='events-list'>
+      {events.toSorted((a, b) => a.name.localeCompare(b.name)).map(({ name, lang, occ, link, where, note }) =>
+         <li key={name}>
+            <MaybeLink href={link} tooltip={note}>
+               <span className="event-count">{occ.length}×</span><strong lang={lang}>{typeset(name)}</strong>&nbsp;&nbsp;({where})
+            </MaybeLink><br />
+            {occ.map(o => occTime(o, link))}
+         </li>)}
+   </ul>;
 }
 
 const EVENT_CATEGORIES: Record<string, CatDef> = {
@@ -80,14 +77,14 @@ const EVENT_CATEGORIES: Record<string, CatDef> = {
 
 export function getEventsList(): { categories: Record<string, CatDef>; order: string[]; items: CatItem[] } {
    const items: CatItem[] = [];
-   for(const { name, occ, where, link, kind, waddle, credit } of events) {
+   for(const { name, lang, occ, where, link, kind, waddle, credit } of events) {
       for(const o of occ) {
          items.push({
             key: `${escapeId(name)}-${o.year}-${o.month ?? 'x'}`,
             category: kind,
             year: o.year,
             month: o.month,
-            title: name,
+            title: lang ? <span lang={lang}>{name}</span> : name,
             people: credit ? <>{where} &middot; {credit}</> : waddle ? <>{where} &middot; with {WADDLE_CREDIT}</> : where,
             date: o.month !== undefined ? monthToString[o.month - 1] : undefined,
             links: link ? [{ label: 'link', href: link }] : [],

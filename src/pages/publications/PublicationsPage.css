@@ -36,6 +36,19 @@
    max-width: 40em;
 }
 
+/* the download is a button, but reads as part of the sentence */
+button.pub-inline-link {
+   display: inline;
+   padding: 0;
+   background: none;
+   font: inherit;
+   cursor: pointer;
+}
+
+button.pub-inline-link:is(:hover, :active) {
+   scale: 1;
+}
+
 .pub-inline-link,
 .pub-lead .code {
    color: var(--accent-text);
@@ -253,6 +266,13 @@
    flex-direction: column;
    align-items: center;
    gap: .15em;
+}
+
+/* only there for the outline of the page, the button carries the look */
+.pub-year-heading {
+   margin: 0;
+   font-size: inherit;
+   line-height: inherit;
 }
 
 .pub-year-label {

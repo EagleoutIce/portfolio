@@ -105,26 +105,26 @@ const LAYERED: Record<string, JSX.Element> = {
 };
 
 function card(p: Project) {
-   return <ProjectCard key={p.name}
+   return <li key={p.name}><ProjectCard
       title={<>{p.name}&nbsp;<SocialMediaIcon className="small" icon={ICONS[p.icon]} suffix={p.suffix && `\u00a0\u00a0\u00a0${p.suffix}`} /></>}
       description={p.desc}
       image={LAYERED[p.image] ?? IMAGES[p.image]}
       link={p.link}
       extraClasses={ANIMATIONS[p.anim]}
-      crumbs={p.tags} />;
+      crumbs={p.tags} /></li>;
 }
 
 const { parts, groups } = ecosystem;
 
 export function MyCurrentProjects() {
    return <>
-      <div className="projects">
+      <ul className="projects" role="list">
          {projects.main.map(card)}
-      </div>
+      </ul>
       <details className="peeker">
          <summary>flowR Ecosystem</summary>
          <div className="collapse-body">
-         <ul className="ecosystem-list">
+         <ul className="ecosystem-list" role="list">
             {parts.map(e =>
                <li key={e.name}>
                   <a href={e.href} target="_blank" rel="noreferrer" className="ecosystem-item">
@@ -148,14 +148,16 @@ export function MyCurrentProjects() {
                         <span className="ecosystem-desc">{g.desc}</span>
                      </span>
                   </div>
-                  <div className="ecosystem-subgrid">
+                  <ul className="ecosystem-subgrid" role="list">
                      {g.repos.map(r =>
-                        <a className="ecosystem-subcard" key={r.name} href={r.href} title={r.repo} target="_blank" rel="noreferrer">
-                           <Icon icon={faGithub} className="ecosystem-subcard-icon" />
-                           {r.name}
-                        </a>
+                        <li key={r.name}>
+                           <a className="ecosystem-subcard" href={r.href} title={r.repo} target="_blank" rel="noreferrer">
+                              <Icon icon={faGithub} className="ecosystem-subcard-icon" />
+                              {r.name}
+                           </a>
+                        </li>
                      )}
-                  </div>
+                  </ul>
                </li>
             )}
          </ul>
@@ -170,16 +172,16 @@ export function MyCurrentProjects() {
 
 
 export function MyPenguinCurrentProjects() {
-   return <div className="projects">
+   return <ul className="projects" role="list">
       {projects.penguins.map(card)}
-   </div>;
+   </ul>;
 }
 
 export function MyCurrentTypographyProjects() {
    return <>
-      <div className="projects">
+      <ul className="projects" role="list">
          {projects.typography.map(card)}
-      </div>
+      </ul>
       <details className="peeker">
          <summary>More Projects</summary>
          <div className="collapse-body">

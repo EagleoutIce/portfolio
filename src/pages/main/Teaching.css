@@ -146,6 +146,8 @@
 /* the document covers (portrait) share one grid rhythm; the slides scroll
    in their own row (SlideDecks) */
 .documents-list {
+  list-style: none;
+  padding: 0;
   display: grid;
   gap: 1.25em 1.75em;
   align-items: start;

@@ -3,6 +3,8 @@ import './Collapsible.css';
 
 interface CollapsibleProps {
    readonly title: ReactNode;
+   /** makes a text title a heading, so it shows up in the page outline */
+   readonly heading?: 'h2' | 'h3';
    readonly count?: ReactNode;
    readonly extra?: (open: boolean) => ReactNode;
    readonly light?: boolean;
@@ -11,7 +13,8 @@ interface CollapsibleProps {
    readonly children: ReactNode;
 }
 
-export function Collapsible({ title, count, extra, light, className, defaultOpen = false, children }: CollapsibleProps) {
+export function Collapsible({ title, heading, count, extra, light, className, defaultOpen = false, children }: CollapsibleProps) {
+   const Title = heading ?? 'span';
    const [open, setOpen] = useState(defaultOpen);
    const [mounted, setMounted] = useState(defaultOpen);
    return <details className={`collapse-section${className ? ` ${className}` : ''}`} open={open}
@@ -24,11 +27,11 @@ export function Collapsible({ title, count, extra, light, className, defaultOpen
       }}>
       <summary>
          {typeof title === 'string'
-            ? <span className={`collapse-title${light ? ' light' : ''}`}>{title}</span>
+            ? <Title className={`collapse-title${light ? ' light' : ''}`}>{title}</Title>
             : title}
          {count !== undefined && <span className="collapse-count">{count}</span>}
          {extra?.(open)}
-         <span className="collapse-chevron" />
+         <span className="collapse-chevron" aria-hidden="true" />
       </summary>
       {mounted && <div className="collapse-body">{children}</div>}
    </details>;

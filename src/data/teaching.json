@@ -17,7 +17,7 @@
    {"name": "Functional Programming 2", "role": "teaching-assistant", "link": "https://www.uni-ulm.de/in/sp/teaching/functional-programming-2/", "terms": [
       {"year": 2024, "term": "ST"}, {"year": 2026, "term": "ST"}
    ]},
-   {"name": "Grundlagen der praktischen Informatik", "role": "tutor", "note": "Supporting the creation of the lecture and the slides", "link": "https://www.uni-ulm.de/in/sp/teaching/grundlagen-der-praktischen-informatik/", "terms": [
+   {"name": "Grundlagen der praktischen Informatik", "lang": "de", "role": "tutor", "note": "Supporting the creation of the lecture and the slides", "link": "https://www.uni-ulm.de/in/sp/teaching/grundlagen-der-praktischen-informatik/", "terms": [
       {"year": 2022, "term": "WT"}
    ]},
    {"name": "Object-Oriented Programming", "role": "teaching-assistant", "link": "https://www.uni-ulm.de/in/sp/teaching/objektorientierte-programmierung/", "terms": [

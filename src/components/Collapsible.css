@@ -31,6 +31,17 @@
    transition: color .2s;
 }
 
+/* as a heading, the title keeps the look of the plain caption */
+:is(h2, h3).collapse-title {
+   font-size: inherit;
+   line-height: inherit;
+}
+
+.collapse-section > summary > :is(h2, h3).collapse-title {
+   letter-spacing: normal;
+   font-variant-caps: normal;
+}
+
 /* lighter caption for secondary reveal toggles (earlier service, more slides) */
 .collapse-title.light {
    font-weight: normal;

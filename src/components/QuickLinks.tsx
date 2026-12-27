@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./QuickLinks.css";
+import { focusElement, scrollBehavior } from "../util/a11y";
 import { headerIsSticky } from "./Header";
 
 export interface QuickLinkProps {
@@ -8,12 +9,14 @@ export interface QuickLinkProps {
          page: string;
       };
    };
+   /** names the navigation landmark, as there are several on the page */
+   readonly label: string;
 }
 
 
 function scrollHelper(id: string, offset = 200) {
    if(id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
       return;
    }
    const element = document.getElementById(id);
@@ -26,7 +29,7 @@ function scrollHelper(id: string, offset = 200) {
       }
       const elementTop = element.getBoundingClientRect().top + window.pageYOffset;
       const offsetTop = elementTop - offset;
-      window.scrollTo({ top: offsetTop, behavior: 'smooth' });
+      window.scrollTo({ top: offsetTop, behavior: scrollBehavior() });
    }
 }
 
@@ -41,6 +44,8 @@ export function scrollTo(id: string, addToHistory = true) {
    }, 100);
    setTimeout(() => {
       scrollHelper(id);
+      /* continue reading and tabbing from the target, not from the link */
+      focusElement(id === 'top' ? document.querySelector('h1') : document.getElementById(id));
    }, 200);
 }
 
@@ -48,22 +53,22 @@ export function QuickLink({ label, page }: { label: string; page: string }) {
    return (
       <a className="quick-link" href={`#/${page}`}
          onClick={e => { e.preventDefault(); scrollTo(page); }}>
-         [<span className="quick-link-label">{label}</span>]
+         <span aria-hidden="true">[</span><span className="quick-link-label">{label}</span><span aria-hidden="true">]</span>
       </a>
    )
 }
 
-export function StaticQuickLinks({ sections }: QuickLinkProps) {
-   return <div className="static-quick-links">
+export function StaticQuickLinks({ sections, label }: QuickLinkProps) {
+   return <nav className="static-quick-links" aria-label={label}>
       {
          [...Object.entries(sections)].map(([k, v]) => 
             (<QuickLink label={k} page={v.page} key={k} />)
          )
       }
-   </div>;
+   </nav>;
 }
 
-export default function QuickLinks({ sections }: QuickLinkProps) {
+export default function QuickLinks({ sections, label }: QuickLinkProps) {
    const [activeSections, setActiveSections] = useState(sections);
    function updateIfDifferent(updateWith: typeof activeSections) {
       if (JSON.stringify(activeSections) !== JSON.stringify(updateWith)) {
@@ -100,11 +105,11 @@ export default function QuickLinks({ sections }: QuickLinkProps) {
    if(entries.length === 0) {
       return null;
    }
-   return <div className="quick-links">
+   return <nav className="quick-links" aria-label={label}>
      {
       entries.map(([k, v]) =>
          (<QuickLink label={k} page={v.page} key={k} />)
       )
      }
-   </div>;
+   </nav>;
 }

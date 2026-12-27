@@ -3,9 +3,13 @@ import "./LastUpdated.css"
 /** updated automatically in the ci */
 const LAST_UPDATED = "2024-01-01T00:00:00";
 
-export function getLastUpdated(): string {
+function lastUpdated(): Date {
    // we do the string cast here so TS isn't confused whenever the comparison is incompatible
-   return new Date(LAST_UPDATED as string === "2024-01-01T00:00:00" ? Date.now() : LAST_UPDATED).toLocaleDateString('en-US', {
+   return new Date(LAST_UPDATED as string === "2024-01-01T00:00:00" ? Date.now() : LAST_UPDATED);
+}
+
+export function getLastUpdated(): string {
+   return lastUpdated().toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'numeric',
       day: 'numeric',
@@ -17,8 +21,8 @@ export function getLastUpdated(): string {
 
 export function LastUpdated() {
    return <div className="last-updated-position">
-      Updated <span className="last-updated-date">{
+      Updated <time className="last-updated-date" dateTime={lastUpdated().toISOString()}>{
          getLastUpdated()
-      }</span>
+      }</time>
    </div>;
 }

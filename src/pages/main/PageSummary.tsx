@@ -50,8 +50,10 @@ function parseBib(source: keyof typeof bibliography, label?: string) {
   return { total: data.length, detail, label };
 }
 
-function Badge({ id, href, count, label, tooltipContent }: {
+function Badge({ id, href, count, label, full = label, tooltipContent }: {
   id: string; href: string; count: number; label: string; tooltipContent: ReactNode;
+  /** the long form of an abbreviated label, for screen readers */
+  full?: string;
 }) {
   /* scroll explicitly: when the hash already matches (reload, or a quick link
      that pushed it via history), the browser fires no hashchange and the
@@ -63,11 +65,19 @@ function Badge({ id, href, count, label, tooltipContent }: {
     e.preventDefault();
     scrollTo(href.slice(2));
   };
-  return <a id={id} href={href} className="conf-entry" style={linkStyle} onClick={onClick}>
-    <span className="conf-count">{count}×</span>{label}
+  return <li>
+    <a id={id} href={href} className="conf-entry" style={linkStyle} onClick={onClick}>
+      <span className="conf-count">{count}×</span>{label}
+      {full !== label && <span className="sr-only"> ({full})</span>}
+    </a>
     <Tooltip anchorSelect={`#${id}`} render={() => <>{tooltipContent}</>}
       place="top" style={ttStyle} positionStrategy="absolute" />
-  </a>;
+  </li>;
+}
+
+/** a slash between two kinds of badges, purely visual */
+function Separator() {
+  return <li className="conf-year-banner" aria-hidden="true"> / </li>;
 }
 
 export function PageSummary() {
@@ -83,27 +93,27 @@ export function PageSummary() {
   const { ba, ma }                                 = getThesisCounts();
   const teachingDuties                             = getTeachingDutySplitInfo();
 
-  return <div className="bib-summary-children page-summary" style={{ marginTop: '1em', marginBottom: '-.5em', textAlign: 'center' }}>
+  return <ul role="list" aria-label="At a glance" className="bib-summary-children page-summary" style={{ marginTop: '1em', marginBottom: '-.5em', textAlign: 'center' }}>
     {pubEntries.filter(e => e.total > 0).map(({ key, href, label, total, detail }) =>
       <Badge key={key} id={`page-sum-${key}`} href={href} count={total} label={label} tooltipContent={detail} />
     )}
 
-    <div className="conf-year-banner"> / </div>
+    <Separator />
 
     {serviceRoles.map(({ abbr, full, count, confs }) =>
       <Badge key={abbr}
         id={`page-sum-svc-${abbr.toLowerCase().replace(/[^a-z]+/g, '-')}`}
-        href="#/service" count={count} label={abbr}
+        href="#/service" count={count} label={abbr} full={full}
         tooltipContent={`${full}: ${confs.join(', ')}`} />
     )}
 
     {(ba.count > 0 || ma.count > 0 || teachingDuties.lecturer.count > 0 || teachingDuties.teachingAssistant.count > 0) && <>
-      <br />
+      <li className="page-summary-break" aria-hidden="true" />
       {teachingDuties.lecturer.count > 0 && <Badge id="page-sum-teaching-lecturer" href="#/teaching" count={teachingDuties.lecturer.count} label="Lecturer"
         tooltipContent={<div style={ttInner}>
           Lecturer duties (incl. guest lectures): {teachingDuties.lecturer.duties.join(', ')}
         </div>} />}
-      {teachingDuties.teachingAssistant.count > 0 && <Badge id="page-sum-teaching-ta" href="#/teaching" count={teachingDuties.teachingAssistant.count} label="TA"
+      {teachingDuties.teachingAssistant.count > 0 && <Badge id="page-sum-teaching-ta" href="#/teaching" count={teachingDuties.teachingAssistant.count} label="TA" full="Teaching Assistant"
         tooltipContent={<div style={ttInner}>
           Teaching Assistant duties: {teachingDuties.teachingAssistant.duties.join(', ')}
         </div>} />}
@@ -115,7 +125,7 @@ export function PageSummary() {
     </>}
 
     {grantCount > 0 && <>
-      <div className="conf-year-banner"> / </div>
+      <Separator />
       <Badge id="page-sum-grants" href="#/honors-awards-and-grants" count={grantCount} label="Grants"
         tooltipContent={<div style={ttInner}>
           {grantList.slice(0, 3).map(({ title, amount }, i) => {
@@ -130,5 +140,5 @@ export function PageSummary() {
           </div>}
         </div>} />
     </>}
-  </div>;
+  </ul>;
 }

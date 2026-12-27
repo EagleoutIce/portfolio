@@ -22,16 +22,17 @@ interface SlideCarouselProps {
 export function SlideCarousel({ pages, href, label, imgClass, shown, onPick }: SlideCarouselProps) {
    const current = shown % pages.length;
    return <div className="slide-carousel">
-      <a href={href} target="_blank" rel="noreferrer" className="slide-carousel-pages">
+      {/* repeats the link of the caption above, so only the pointer needs it */}
+      <a href={href} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true" className="slide-carousel-pages">
          {pages.map((src, i) =>
             <img key={src} src={src} alt="" className={`${imgClass}${i === current ? ' on' : ''}`}
-               aria-hidden={i !== current} loading="lazy" decoding="async" />)}
+               loading="lazy" decoding="async" />)}
       </a>
-      <div className="slide-carousel-dots" role="tablist" aria-label={`pages of ${label}`}
+      <div className="slide-carousel-dots" role="group" aria-label={`preview pages of ${label}`}
          style={{ '--page': current } as CSSProperties}>
          <span className="slide-carousel-pill" aria-hidden="true" />
          {pages.map((_, i) =>
-            <button key={i} type="button" role="tab" aria-selected={i === current}
+            <button key={i} type="button" aria-current={i === current}
                style={{ '--side': Math.sign(i - current) } as CSSProperties}
                aria-label={`page ${i + 1} of ${pages.length}`} onClick={() => onPick(i)} />)}
       </div>

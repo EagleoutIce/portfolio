@@ -29,11 +29,15 @@
    transition: color 1s;
 }
 
+/* pulled up into the title's line, which is 1.5em high with a margin of .5em.
+   starts right of the title, in line with the news texts below the dates; no
+   wider than needed, so the title stays clickable */
 .news-filter-box {
-   display: inline-flex;
+   display: flex;
    align-items: center;
-   font-size: small;
-   font-weight: normal;
+   width: fit-content;
+   height: 1.5em;
+   margin: -2em 0 .5em 7.6em;
 }
 
 .news .date {
@@ -57,7 +61,7 @@
 }
 
 .news ul {
-   margin-top: .33em;
+   margin: .33em 0 0;
    padding-left: 0;
    list-style-type: none;
 }
@@ -87,6 +91,7 @@
 
 .news .news-filter {
    display: inline-block;
+   font-size: small;
    text-align: left;
    border: none;
    border-bottom: 1px solid var(--soft-text);
@@ -134,6 +139,7 @@
 }
 
 .show-more {
+   margin-bottom: 1em;
    user-select: none;
 }
 
